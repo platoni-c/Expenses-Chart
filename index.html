@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="dist/output.css" />
+    <title>Expenses Chart Component</title>
+  </head>
+  <body class="flex justify-center items-center bg-[#cec1b5] h-screen w-screen">
+    <div class="flex flex-col gap-4 justify-center rounded-2xl w-3/9 p-5">
+      
+      <!-- Top Card -->
+      <div class="flex flex-row justify-between bg-[#d96857] rounded-2xl w-auto py-7 px-8">
+        <div class="flex flex-col justify-center">
+          <p class="text-sm text-white">My Balance</p>
+          <p class="text-3xl text-white font-semibod font-stretch-semi-condensed">$921.48</p>
+        </div>
+        <img src="images/logo.svg" alt="" class="size-14" />
+      </div>
+
+      <!-- Chart Card -->
+      <div class="flex flex-col bg-gray-200 py-7 px-8 rounded-2xl">
+        <div class="text-3xl font-semibold">
+          <p>Spending - Last 7 Days</p>
+        </div>
+
+        <div id="chart" class="flex flex-row justify-between items-end mt-4 h-64 pb-3">
+          <!-- Bars will be injected here by JS -->
+        </div>
+        
+        <hr class="border-t border-gray-300 my-4" />
+
+        <div class="flex flex-row justify-between items-center pt-4">
+          <div class="flex flex-col gap-1.5">
+            <p class="text-base text-zinc-400">Total this month</p>
+            <p class="text-4xl font-bold">$478.33</p>
+          </div>
+          <div class="flex flex-col items-end gap-1.5">
+            <p class="text-sm  font-bold">+2.4%</p>
+            <p class="text-base text-zinc-400">from last month</p>
+          </div>
+      </div>
+    </div>
+
+    <script>
+      fetch('data.json')
+  .then(res => res.json())
+  .then(data => {
+    const chart = document.getElementById('chart');
+    const maxAmount = Math.max(...data.map(item => item.amount));
+
+    let activeBar = null; // track clicked bar
+
+    data.forEach(item => {
+      const barHeight = (item.amount / maxAmount) * 150; // scale heights
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex flex-col-reverse items-center`;
+
+      wrapper.innerHTML = `
+        <p class="text-sm text-zinc-400">${item.day}</p>
+        <div 
+          class="w-12 rounded-md transition-colors cursor-pointer"
+          style="height:${barHeight}px; background-color:#d96857;"
+        ></div>
+      `;
+
+      const barDiv = wrapper.querySelector("div");
+
+      // click handler
+      barDiv.addEventListener("click", (e) => {
+        e.stopPropagation(); // don’t trigger body click
+
+        // reset previously active
+        if (activeBar) {
+          activeBar.style.backgroundColor = "#d96857";
+        }
+
+        // set new active
+        barDiv.style.backgroundColor = "#65a7ae";
+        activeBar = barDiv;
+      });
+
+      chart.appendChild(wrapper);
+    });
+
+    // reset when clicking outside
+    document.body.addEventListener("click", () => {
+      if (activeBar) {
+        activeBar.style.backgroundColor = "#d96857";
+        activeBar = null;
+      }
+    });
+  });
+
+    </script>
+    
+  </body>
+</html>
